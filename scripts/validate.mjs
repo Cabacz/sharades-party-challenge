@@ -100,6 +100,8 @@ assert(app.includes('mainMenu()') && app.includes('class="home-dashboard"') && a
 assert(app.includes('data-screen="about"') && app.includes('about()'), 'about screen is reachable from application settings');
 assert(html.includes('js/app.js') && html.includes('data/words.js') && html.includes('js/cards.js') && html.includes('service-worker.js'), 'app scripts and offline worker are wired in HTML');
 assert(html.includes('js/audio.js') && audio.includes('window.SharadesAudio') && audio.includes('function musicStep()'), 'original procedural audio engine is loaded by the app');
+assert(['party', 'disco', 'arcade', 'pop', 'chill'].every((pack) => audio.includes(`${pack}:`)) && app.includes('id="soundPackPref"') && app.includes('data-action="preview-audio-pack"'), 'five selectable audio packs and preview control are available');
+assert(app.includes('state.soundPack = e.target.value') && app.includes('setPack(state.soundPack || "party")'), 'selected audio pack is saved and restored on startup');
 assert(sw.includes('./js/audio.js?v=party-audio-v1') && sw.includes('sharades-release-v60-party-audio'), 'party audio engine is cached for offline use');
 assert(['correct', 'skip', 'reveal', 'tick', 'timeup', 'roundEnd', 'victory'].every((name) => audio.includes(`case "${name}"`)), 'audio engine provides dedicated gameplay sound effects');
 assert(!/DeviceOrientationEvent|deviceorientation|enable-tilt|tiltEnabled|tiltBase|sensitivity/i.test(app), 'gameplay has no tilt sensor logic');
