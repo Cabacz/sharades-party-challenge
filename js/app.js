@@ -1442,6 +1442,7 @@
     run.word = nextWord();
     run.revealed = false;
     run.wordSeen = false;
+    playSfx("start");
     show("game");
   }
   function finishGame() {
@@ -1473,6 +1474,11 @@
     });
   }
   app.addEventListener("click", (e) => {
+    const clickedButton = e.target.closest("button");
+    if (clickedButton && !clickedButton.disabled &&
+        !["correct", "skip-word", "toggle-word", "begin", "next-turn", "end", "finish-game"].includes(clickedButton.dataset.action)) {
+      playSfx("tap");
+    }
     const b = e.target.closest("button");
     if (!b) return;
     if (b.dataset.screen) {
