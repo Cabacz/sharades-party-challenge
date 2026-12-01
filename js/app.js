@@ -57,6 +57,7 @@
     wordCards: {},
     sound: true,
     music: false,
+    soundPack: "party",
     offlineMode: false,
     vibration: true,
     theme: "dark",
@@ -871,7 +872,18 @@
         <div class="field"><label>${state.lang === "cs" ? "Čas na tah" : "Round length"}</label><div class="chips">${[30, 45, 60, 90, 120].map((n) => `<button class="chip ${state.roundSeconds === n ? "active" : ""}" data-seconds="${n}">${n} s</button>`).join("")}</div></div>
         <label class="row settings-toggle"><input type="checkbox" id="soundPref" ${state.sound ? "checked" : ""}> ${state.lang === "cs" ? "Zvukové efekty" : "Sound effects"}</label>
         <label class="row settings-toggle"><input type="checkbox" id="musicPref" ${state.music ? "checked" : ""}> ${state.lang === "cs" ? "Hudba na pozadí" : "Background music"}</label>
-        <p class="hint settings-hint">${state.lang === "cs" ? "Krátká instrumentální smyčka se přehraje po zapnutí." : "A short instrumental loop plays when enabled."}</p>
+        <div class="field audio-pack-field">
+          <label for="soundPackPref">🎧 ${state.lang === "cs" ? "Hudební a zvukový balíček" : "Music & sound pack"}</label>
+          <select id="soundPackPref" class="field-input">
+            <option value="party" ${(state.soundPack || "party") === "party" ? "selected" : ""}>🎉 Party Mix</option>
+            <option value="disco" ${state.soundPack === "disco" ? "selected" : ""}>🪩 Disco Fever</option>
+            <option value="arcade" ${state.soundPack === "arcade" ? "selected" : ""}>🎮 Arcade</option>
+            <option value="pop" ${state.soundPack === "pop" ? "selected" : ""}>🎸 Fun Pop</option>
+            <option value="chill" ${state.soundPack === "chill" ? "selected" : ""}>🧩 Chill &amp; Family</option>
+          </select>
+          <button type="button" class="btn secondary top-gap" data-action="preview-audio-pack">▶ ${state.lang === "cs" ? "Poslechnout ukázku" : "Preview pack"}</button>
+        </div>
+        <p class="hint settings-hint">${state.lang === "cs" ? "Každý balíček mění melodii i charakter herních zvuků. Výběr se uloží a funguje offline." : "Each pack changes the music and the character of game sounds. Your choice is saved and works offline."}</p>
         <label class="row settings-toggle"><input type="checkbox" id="vibPref" ${state.vibration ? "checked" : ""}> ${state.lang === "cs" ? "Vibrace" : "Vibration"}</label>
         <label class="row settings-toggle"><input type="checkbox" id="themePref" ${state.theme === "dark" ? "checked" : ""}> ${state.lang === "cs" ? "Tmavý režim" : "Dark mode"}</label>
         <label class="row settings-toggle"><input type="checkbox" id="offlinePref" ${state.offlineMode ? "checked" : ""}> ${state.lang === "cs" ? "Používat pouze uložené soubory" : "Use cached files only"}</label>
@@ -1622,6 +1634,9 @@
         if (currentScreen === "mainMenu") show("mainMenu");
         toast(state.sound ? "🔊" : "🔇");
         break;
+      case "preview-audio-pack":
+        window.SharadesAudio?.preview();
+        break;
       case "toggle-vibration":
         state.vibration = !state.vibration;
         persist();
@@ -1935,6 +1950,12 @@
       persist();
       setMusicEnabled(state.music);
     }
+    if (e.target.id === "soundPackPref") {
+      state.soundPack = e.target.value;
+      window.SharadesAudio?.setPack(state.soundPack);
+      persist();
+      if (state.music) setMusicEnabled(true);
+    }
     if (e.target.id === "offlinePref") {
       state.offlineMode = e.target.checked;
       persist();
@@ -1981,6 +2002,7 @@
   });
   const $$ = (s) => [...document.querySelectorAll(s)];
   setHeader();
+  window.SharadesAudio?.setPack(state.soundPack || "party");
   window.SharadesAudio?.setEffectsEnabled(state.sound);
   document.documentElement.dataset.theme = state.theme || "dark";
   if (state.offlineMode) syncOfflineMode(true);
