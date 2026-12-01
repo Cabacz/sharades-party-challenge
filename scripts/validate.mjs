@@ -11,6 +11,7 @@ const assert = (condition, message) => {
 const html = read('index.html');
 const sw = read('service-worker.js');
 const app = read('js/app.js');
+const audio = read('js/audio.js');
 const css = read('css/style.css');
 const cards = JSON.parse(read('data/cards.json'));
 const pwaManifest = JSON.parse(read('manifest.json'));
@@ -98,6 +99,11 @@ assert(app.includes('data-language-choice="cs"') && app.includes('data-language-
 assert(app.includes('mainMenu()') && app.includes('class="home-dashboard"') && app.includes('assets/family-menu.webp') && app.includes('show("mainMenu")'), 'tutorial completion opens the designed main menu with matching family artwork');
 assert(app.includes('data-screen="about"') && app.includes('about()'), 'about screen is reachable from application settings');
 assert(html.includes('js/app.js') && html.includes('data/words.js') && html.includes('js/cards.js') && html.includes('service-worker.js'), 'app scripts and offline worker are wired in HTML');
+assert(html.includes('js/audio.js') && audio.includes('window.SharadesAudio') && audio.includes('function musicStep()'), 'original procedural audio engine is loaded by the app');
+assert(['party', 'disco', 'arcade', 'pop', 'chill'].every((pack) => audio.includes(`${pack}:`)) && app.includes('id="soundPackPref"') && app.includes('data-action="preview-audio-pack"'), 'five selectable audio packs and preview control are available');
+assert(app.includes('state.soundPack = e.target.value') && app.includes('setPack(state.soundPack || "party")'), 'selected audio pack is saved and restored on startup');
+assert(sw.includes('./js/audio.js?v=party-audio-v1') && sw.includes('sharades-release-v60-party-audio'), 'party audio engine is cached for offline use');
+assert(['correct', 'skip', 'reveal', 'tick', 'timeup', 'roundEnd', 'victory'].every((name) => audio.includes(`case "${name}"`)), 'audio engine provides dedicated gameplay sound effects');
 assert(!/DeviceOrientationEvent|deviceorientation|enable-tilt|tiltEnabled|tiltBase|sensitivity/i.test(app), 'gameplay has no tilt sensor logic');
 assert(!/SHARADES_CARD_API_URL|api\.openai\.com|supabase/i.test(`${app}\n${html}`), 'frontend does not connect to external AI or database APIs');
 assert(css.includes('--bg:#071630') && css.includes('--cyan:#00d2ff'), 'stylesheet uses the approved dark blue and neon blue palette');
