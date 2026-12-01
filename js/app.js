@@ -475,59 +475,11 @@
   function buzz() {
     if (state.vibration && navigator.vibrate) navigator.vibrate(25);
   }
-  function beep() {
-    if (!state.sound) return;
-    try {
-      const A = window.AudioContext || window.webkitAudioContext;
-      if (!A) return;
-      const c = new A(),
-        o = c.createOscillator(),
-        g = c.createGain();
-      o.frequency.value = 720;
-      g.gain.value = 0.025;
-      o.connect(g);
-      g.connect(c.destination);
-      o.start();
-      o.stop(c.currentTime + 0.07);
-      o.onended = () => c.close();
-    } catch (e) {}
+  function playSfx(name) {
+    if (window.SharadesAudio) window.SharadesAudio.play(name);
   }
   function setMusicEnabled(enabled) {
-    if (!enabled) {
-      if (musicTimer) clearInterval(musicTimer);
-      musicTimer = null;
-      if (musicContext) musicContext.close().catch(() => {});
-      musicContext = null;
-      return;
-    }
-    if (musicTimer) return;
-    try {
-      const Audio = window.AudioContext || window.webkitAudioContext;
-      if (!Audio) return;
-      musicContext = new Audio();
-      musicContext.resume().catch(() => {});
-      const notes = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880, 698.46];
-      const playNote = () => {
-        if (!musicContext) return;
-        const now = musicContext.currentTime;
-        const oscillator = musicContext.createOscillator();
-        const gain = musicContext.createGain();
-        oscillator.type = "triangle";
-        oscillator.frequency.value = notes[musicIndex++ % notes.length];
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.exponentialRampToValueAtTime(0.018, now + 0.025);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.3);
-        oscillator.connect(gain);
-        gain.connect(musicContext.destination);
-        oscillator.start(now);
-        oscillator.stop(now + 0.31);
-      };
-      playNote();
-      musicTimer = setInterval(playNote, 420);
-    } catch (e) {
-      musicContext = null;
-      musicTimer = null;
-    }
+    if (window.SharadesAudio) window.SharadesAudio.setMusic(enabled);
   }
   function syncOfflineMode(enabled) {
     if (!("serviceWorker" in navigator)) return;
@@ -1352,6 +1304,7 @@
     state.teams.forEach((x) => (x.score = 0));
     run.word = nextWord();
     persist();
+    playSfx("start");
     show("game");
   }
   function currentActor() {
@@ -1391,7 +1344,9 @@
           "--progress",
           `${(Math.max(0, run.remaining) / (run.totalSeconds || state.roundSeconds)) * 100}%`,
         );
+      if (run.remaining > 0 && run.remaining <= 5) playSfx("tick");
       if (run.remaining <= 0) {
+        playSfx("timeup");
         stopTimer();
         finishTurn();
       }
@@ -1400,7 +1355,7 @@
   function toggleWord() {
     if (!run.word || run.paused) return;
     run.revealed = !run.revealed;
-    if (run.revealed) run.wordSeen = true;
+    if (run.revealed) { run.wordSeen = true; playSfx("reveal"); }
     const button = $("#wordReveal");
     if (!button) return;
     button.classList.toggle("revealed", run.revealed);
@@ -1436,7 +1391,7 @@
     run.totalCorrect = (run.totalCorrect || 0) + 1;
     run.streak = (run.streak || 0) + 1;
     run.bestStreak = Math.max(run.bestStreak || 0, run.streak);
-    beep();
+    playSfx("correct");
     buzz();
     advanceWord();
     if ($("#turnGuessed")) $("#turnGuessed").textContent = run.turnGuessed;
@@ -1452,6 +1407,7 @@
   }
   function skip() {
     if (!run.word || run.paused) return;
+    playSfx("skip");
     run.turnSkipped++;
     run.streak = 0;
     if ($("#turnStreak")) $("#turnStreak").textContent = "0";
@@ -1464,6 +1420,7 @@
   }
   function finishTurn() {
     stopTimer();
+    playSfx("roundEnd");
     persist();
     show("roundEnd");
   }
@@ -1489,6 +1446,7 @@
   }
   function finishGame() {
     stopTimer();
+    playSfx("victory");
     const winner = state.teams
       .slice(0, run.teamCount)
       .slice()
@@ -1652,6 +1610,7 @@
         break;
       case "toggle-sound":
         state.sound = !state.sound;
+        window.SharadesAudio?.setEffectsEnabled(state.sound);
         persist();
         setHeader();
         if (currentScreen === "mainMenu") show("mainMenu");
@@ -1962,6 +1921,7 @@
     }
     if (e.target.id === "soundPref") {
       state.sound = e.target.checked;
+      window.SharadesAudio?.setEffectsEnabled(state.sound);
       persist();
     }
     if (e.target.id === "musicPref") {
@@ -1999,6 +1959,7 @@
   });
   $("#soundBtn").addEventListener("click", () => {
     state.sound = !state.sound;
+    window.SharadesAudio?.setEffectsEnabled(state.sound);
     persist();
     setHeader();
     toast(state.sound ? "🔊" : "🔇");
@@ -2014,12 +1975,14 @@
   });
   const $$ = (s) => [...document.querySelectorAll(s)];
   setHeader();
+  window.SharadesAudio?.setEffectsEnabled(state.sound);
   document.documentElement.dataset.theme = state.theme || "dark";
   if (state.offlineMode) syncOfflineMode(true);
   document.addEventListener(
     "pointerdown",
     () => {
-      if (state.music && !musicTimer) setMusicEnabled(true);
+      window.SharadesAudio?.unlock();
+      if (state.music) setMusicEnabled(true);
     },
     { once: true },
   );
