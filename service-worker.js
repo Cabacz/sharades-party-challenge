@@ -1,4 +1,4 @@
-const CACHE = "sharades-release-v60-party-audio";
+const CACHE = "sharades-release-v61-audio-packs";
 const FILES = [
   "./",
   "./index.html",
@@ -10,8 +10,8 @@ const FILES = [
   "./data/cards.json?v=cards-corrected38",
   "./js/cards.js?v=free-cards3",
   "./js/generated-cards.js?v=cards-corrected38",
-  "./js/audio.js?v=party-audio-v1",
-  "./js/app.js?v=party-audio-v1",
+  "./js/audio.js?v=multi-audio-packs-v2",
+  "./js/app.js?v=multi-audio-packs-v2",
   "./assets/family-welcome.webp",
   "./assets/family-menu.webp",
   "./assets/game-room-background.webp",
