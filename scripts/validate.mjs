@@ -75,6 +75,7 @@ for (const key of ['beginGame', 'nextTurn', 'finishTurn', 'finishGame', 'renderG
 }
 assert(app.includes('round: "Tah"') && app.includes('round: "Turn"'), 'round label is translated in both languages');
 assert(app.includes('function setLanguage(nextLanguage)') && app.includes('translateCategory'), 'language switching preserves and translates selected category state');
+assert(app.includes('localizedCategoryName(favorite)') && app.includes('localizedTeamName(h.winner)'), 'saved statistics category and default team labels follow the active language');
 assert(app.includes('"Choose a category"') && app.includes('"Pass the phone"') && app.includes('"Act it out"'), 'English tutorial copy is present for every tutorial step');
 assert(app.includes('"Czech / English"') && app.includes('"Built-in word lists"'), 'English about and offline screens have localized labels');
 assert(read('index.html').includes('id="cardGalleryLink"'), 'card gallery navigation can be localized from the app language');
