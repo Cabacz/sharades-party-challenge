@@ -763,9 +763,45 @@
   function head(title, desc = "") {
     return `<div class="section-title screen-title"><div><div class="eyebrow">SHARADES • PARTY CHALLENGE</div><h2>${title}</h2>${desc ? `<p class="muted tiny">${desc}</p>` : ""}</div></div>`;
   }
+  function setLanguage(nextLanguage) {
+    if (nextLanguage !== "cs" && nextLanguage !== "en") return;
+    if (nextLanguage !== state.lang) {
+      const previousLanguage = state.lang;
+      const previousCategories = Object.keys(window.SHARADES_WORDS[previousLanguage] || {});
+      const nextCategories = Object.keys(window.SHARADES_WORDS[nextLanguage] || {});
+      const translateCategory = (category) => {
+        const index = previousCategories.indexOf(category);
+        return index >= 0 ? (nextCategories[index] || category) : category;
+      };
+      state.category = state.category === "all" ? "all" : translateCategory(state.category);
+      state.categories = (state.categories || []).map(translateCategory);
+      const oldCustom = previousLanguage === "cs" ? "Vlastní slova" : "Custom words";
+      const newCustom = nextLanguage === "cs" ? "Vlastní slova" : "Custom words";
+      Object.keys(state.customWordCategories || {}).forEach((word) => {
+        const category = state.customWordCategories[word];
+        state.customWordCategories[word] = category === oldCustom ? newCustom : translateCategory(category);
+      });
+      state.teams = (state.teams || []).map((team) => {
+        const match = String(team.name || "").match(/^(?:Tým|Team)\s+(\d+)$/i);
+        return match ? { ...team, name: `${nextLanguage === "cs" ? "Tým" : "Team"} ${match[1]}` } : team;
+      });
+      state.lang = nextLanguage;
+    }
+  }
   function setHeader() {
+    const cs = state.lang === "cs";
     document.documentElement.lang = state.lang;
-    $("#langBtn").textContent = state.lang === "cs" ? "🇨🇿 CZ" : "🇬🇧 EN";
+    const description = document.querySelector('meta[name="description"]');
+    if (description) description.content = cs
+      ? "Sharades Party Challenge — mobilní hra šarád pro přátele a rodinu."
+      : "Sharades Party Challenge — a mobile charades game for friends and family.";
+    $("#langBtn").textContent = cs ? "🇨🇿 CZ" : "🇬🇧 EN";
+    $("#homeBtn").setAttribute("aria-label", cs ? "Domů" : "Home");
+    $("#soundBtn").setAttribute("aria-label", cs ? "Zvuk" : "Sound");
+    const galleryLink = $("#cardGalleryLink");
+    if (galleryLink) galleryLink.textContent = cs ? "🃏 Kartičky" : "🃏 Cards";
+    const helpLabel = $('[data-i18n="help"]');
+    if (helpLabel) helpLabel.textContent = t("help");
     $("#soundBtn").textContent = state.sound ? "🔊" : "🔇";
   }
   function show(screen) {
@@ -1092,7 +1128,7 @@
       app.innerHTML = `${head(t("offline"), t("offlineReady"))}<div class="card"><div class="feature-list"><div class="feature-row"><span class="feature-icon">${navigator.onLine ? "🌐" : "📴"}</span><span><strong>${t("online")}</strong><small>${navigator.onLine ? (state.lang === "cs" ? "Připojeno" : "Connected") : state.lang === "cs" ? "Bez připojení" : "Offline"}</small></span></div><div class="feature-row"><span class="feature-icon">📦</span><span><strong>${state.lang === "cs" ? "Uložená slovní zásoba" : "Built-in word lists"}</strong><small>${state.lang === "cs" ? "Kategorie a vlastní slova jsou v zařízení" : "Categories and custom words are stored locally"}</small></span></div><div class="feature-row"><span class="feature-icon">💾</span><span><strong>${state.lang === "cs" ? "Lokální nastavení a výsledky" : "Local settings and results"}</strong><small>${state.history.length} ${state.lang === "cs" ? "uložených her" : "saved games"}</small></span></div></div><p class="notice top-gap">${t("offlineNote")}</p>${btn("↻ " + (state.lang === "cs" ? "Zkontrolovat stav" : "Check status"), "offline-refresh", "btn cyan")}${btn("← " + t("back"), "home", "btn secondary top-gap")}</div>`;
     },
     about() {
-      app.innerHTML = `${head(t("about"))}<div class="card center"><img src="assets/logo.svg" alt="Sharades" style="width:92px;height:92px"><h2>SHARADES</h2><div class="eyebrow">PARTY CHALLENGE</div><p class="subtitle top-gap">${t("aboutText")}</p><div class="feature-list" style="text-align:left"><div class="feature-row"><span class="feature-icon">🌍</span><span><strong>Čeština / English</strong><small>${state.lang === "cs" ? "Dva jazyky, jeden společný zážitek" : "Two languages, one shared experience"}</small></span></div><div class="feature-row"><span class="feature-icon">📱</span><span><strong>PWA</strong><small>${state.lang === "cs" ? "Instalovatelná webová aplikace" : "Installable web app"}</small></span></div><div class="feature-row"><span class="feature-icon">🔒</span><span><strong>${state.lang === "cs" ? "Soukromí" : "Privacy"}</strong><small>${state.lang === "cs" ? "Nastavení a historie zůstávají v tomto zařízení" : "Settings and history stay on this device"}</small></span></div></div><p class="muted tiny top-gap">${t("version")}</p><p class="hint">${t("featureAI")}</p>${btn("⌂ " + t("home"), "home", "btn secondary top-gap")}</div>`;
+      app.innerHTML = `${head(t("about"))}<div class="card center"><img src="assets/logo.svg" alt="Sharades" style="width:92px;height:92px"><h2>SHARADES</h2><div class="eyebrow">PARTY CHALLENGE</div><p class="subtitle top-gap">${t("aboutText")}</p><div class="feature-list" style="text-align:left"><div class="feature-row"><span class="feature-icon">🌍</span><span><strong>${state.lang === "cs" ? "Čeština / English" : "Czech / English"}</strong><small>${state.lang === "cs" ? "Dva jazyky, jeden společný zážitek" : "Two languages, one shared experience"}</small></span></div><div class="feature-row"><span class="feature-icon">📱</span><span><strong>PWA</strong><small>${state.lang === "cs" ? "Instalovatelná webová aplikace" : "Installable web app"}</small></span></div><div class="feature-row"><span class="feature-icon">🔒</span><span><strong>${state.lang === "cs" ? "Soukromí" : "Privacy"}</strong><small>${state.lang === "cs" ? "Nastavení a historie zůstávají v tomto zařízení" : "Settings and history stay on this device"}</small></span></div></div><p class="muted tiny top-gap">${t("version")}</p><p class="hint">${t("featureAI")}</p>${btn("⌂ " + t("home"), "home", "btn secondary top-gap")}</div>`;
     },
     tutorial() {
       const isCs = state.lang === "cs";
@@ -1523,21 +1559,17 @@
       return;
     }
     if (b.dataset.language) {
-      state.lang = b.dataset.language;
+      setLanguage(b.dataset.language);
       state.languageChosen = true;
       state.onboarded = true;
-      state.categories = [];
-      state.category = "all";
       persist();
       show("mainMenu");
       return;
     }
     if (b.dataset.languageChoice) {
-      state.lang = b.dataset.languageChoice;
+      setLanguage(b.dataset.languageChoice);
       state.languageChosen = true;
       state.onboarded = false;
-      state.categories = [];
-      state.category = "all";
       persist();
       tutorialStep = 0;
       show("tutorial");
@@ -1664,7 +1696,7 @@
         toast(state.vibration ? (state.lang === "cs" ? "📳 Vibrace zapnuty" : "📳 Vibration on") : (state.lang === "cs" ? "📴 Vibrace vypnuty" : "📴 Vibration off"));
         break;
       case "change-language":
-        state.lang = state.lang === "cs" ? "en" : "cs";
+        setLanguage(state.lang === "cs" ? "en" : "cs");
         persist();
         show("mainMenu");
         break;
@@ -1993,7 +2025,7 @@
     }
   });
   $("#langBtn").addEventListener("click", () => {
-    state.lang = state.lang === "cs" ? "en" : "cs";
+    setLanguage(state.lang === "cs" ? "en" : "cs");
     persist();
     show("mainMenu");
   });
