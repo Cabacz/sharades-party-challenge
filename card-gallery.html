@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="css/card-gallery.css?v=2">
 </head>
 <body>
-<header><a class="back" href="./">← Zpět do hry</a><div><p class="eyebrow">SHARADES · PARTY CHALLENGE</p><h1>Všechny kartičky</h1><p class="lede">Prohlédni si slova i jejich odpovídající obrázky.</p></div><div class="count" id="count">Načítám…</div></header>
-<main><div class="toolbar"><label>Hledat <input id="search" type="search" placeholder="Slovo česky nebo anglicky"></label><label>Kategorie <select id="category"><option value="all">Všechny kategorie</option></select></label></div><p id="status" role="status">Načítám kartičky…</p><section id="grid" class="grid" aria-label="Kartičky"></section></main>
-<script src="js/card-gallery.js?v=2"></script>
+<header><a class="back" id="backLink" href="./">← Zpět do hry</a><div><p class="eyebrow">SHARADES · PARTY CHALLENGE</p><h1 id="galleryTitle">Všechny kartičky</h1><p class="lede" id="galleryDescription">Prohlédni si slova i jejich odpovídající obrázky.</p></div><div class="count" id="count">Načítám…</div></header>
+<main><div class="toolbar"><label><span id="searchLabel">Hledat</span> <input id="search" type="search" placeholder="Slovo česky nebo anglicky"></label><label><span id="categoryLabel">Kategorie</span> <select id="category"><option value="all">Všechny kategorie</option></select></label></div><p id="status" role="status">Načítám kartičky…</p><section id="grid" class="grid" aria-label="Kartičky"></section></main>
+<script src="js/card-gallery.js?v=3"></script>
 </body></html>
