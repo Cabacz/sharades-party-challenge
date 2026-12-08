@@ -74,6 +74,14 @@ for (const key of ['beginGame', 'nextTurn', 'finishTurn', 'finishGame', 'renderG
   assert(app.includes(`function ${key}`) || app.includes(`${key}(){`), `gameplay function exists: ${key}`);
 }
 assert(app.includes('round: "Tah"') && app.includes('round: "Turn"'), 'round label is translated in both languages');
+assert(app.includes('function setLanguage(nextLanguage)') && app.includes('translateCategory'), 'language switching preserves and translates selected category state');
+assert(app.includes('"Choose a category"') && app.includes('"Pass the phone"') && app.includes('"Act it out"'), 'English tutorial copy is present for every tutorial step');
+assert(app.includes('"Czech / English"') && app.includes('"Built-in word lists"'), 'English about and offline screens have localized labels');
+assert(read('index.html').includes('id="cardGalleryLink"'), 'card gallery navigation can be localized from the app language');
+const galleryHtml = read('card-gallery.html');
+const galleryScript = read('js/card-gallery.js');
+assert(galleryHtml.includes('id="galleryTitle"') && galleryScript.includes('saved?.lang === "en"'), 'card gallery reads and applies the saved application language');
+assert(galleryScript.includes('Showing ') && galleryScript.includes('No cards found.') && galleryScript.includes('categoryEn'), 'card gallery labels, empty state, and category filter support English');
 const stringTableStart = app.indexOf('const strings = {');
 const csStringStart = app.indexOf('    cs: {', stringTableStart);
 const enStringStart = app.indexOf('    en: {', csStringStart);
