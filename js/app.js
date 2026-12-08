@@ -763,6 +763,18 @@
   function head(title, desc = "") {
     return `<div class="section-title screen-title"><div><div class="eyebrow">SHARADES • PARTY CHALLENGE</div><h2>${title}</h2>${desc ? `<p class="muted tiny">${desc}</p>` : ""}</div></div>`;
   }
+  function localizedCategoryName(category) {
+    const csCategories = Object.keys(window.SHARADES_WORDS.cs || {});
+    const enCategories = Object.keys(window.SHARADES_WORDS.en || {});
+    const source = state.lang === "en" ? csCategories : enCategories;
+    const target = state.lang === "en" ? enCategories : csCategories;
+    const index = source.indexOf(category);
+    return index >= 0 ? (target[index] || category) : category;
+  }
+  function localizedTeamName(name) {
+    const match = String(name || "").match(/^(?:Tým|Team)\s+(\d+)$/i);
+    return match ? `${state.lang === "cs" ? "Tým" : "Team"} ${match[1]}` : name;
+  }
   function setLanguage(nextLanguage) {
     if (nextLanguage !== "cs" && nextLanguage !== "en") return;
     if (nextLanguage !== state.lang) {
@@ -1180,7 +1192,7 @@
               cats.filter((x) => x === a).length,
           )[0]
         : "—";
-      app.innerHTML = `${head(t("stats"))}<div class="grid three"><div class="card center"><strong>${state.history.length}</strong><p>${state.lang === "cs" ? "Odehrané hry" : "Games played"}</p></div><div class="card center"><strong>${guessed}</strong><p>${state.lang === "cs" ? "Uhodnutá slova" : "Words guessed"}</p></div><div class="card center"><strong>${best}</strong><p>${state.lang === "cs" ? "Nejdelší série" : "Best streak"}</p></div></div><div class="notice top-gap">${state.lang === "cs" ? "Oblíbená kategorie" : "Favorite category"}: ${esc(favorite)} · ${state.lang === "cs" ? "Medaile" : "Medals"}: ${state.history.length >= 5 ? "🏅" : "—"}</div><div class="card top-gap">${
+      app.innerHTML = `${head(t("stats"))}<div class="grid three"><div class="card center"><strong>${state.history.length}</strong><p>${state.lang === "cs" ? "Odehrané hry" : "Games played"}</p></div><div class="card center"><strong>${guessed}</strong><p>${state.lang === "cs" ? "Uhodnutá slova" : "Words guessed"}</p></div><div class="card center"><strong>${best}</strong><p>${state.lang === "cs" ? "Nejdelší série" : "Best streak"}</p></div></div><div class="notice top-gap">${state.lang === "cs" ? "Oblíbená kategorie" : "Favorite category"}: ${esc(localizedCategoryName(favorite))} · ${state.lang === "cs" ? "Medaile" : "Medals"}: ${state.history.length >= 5 ? "🏅" : "—"}</div><div class="card top-gap">${
         state.history.length
           ? state.history
               .slice()
@@ -1188,7 +1200,7 @@
               .slice(0, 20)
               .map(
                 (h) =>
-                  `<div class="history-row"><span>${esc(h.winner)} · ${esc(new Date(h.date).toLocaleDateString())}</span><strong>${h.score} ${t("points")}</strong></div>`,
+                  `<div class="history-row"><span>${esc(localizedTeamName(h.winner))} · ${esc(new Date(h.date).toLocaleDateString())}</span><strong>${h.score} ${t("points")}</strong></div>`,
               )
               .join("")
           : `<p class="muted">${t("none")}</p>`
